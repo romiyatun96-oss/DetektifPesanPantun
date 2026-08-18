@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escape Room: Rahasia Candi Pantun</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cinzel & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --stone-dark: #0f141d;
+            --stone-panel: #1a2230;
+            --gold-glow: #eab308;
+            --blue-glow: #38bdf8;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0b0f17;
+            color: #f3f4f6;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .font-cinzel {
+            font-family: 'Cinzel', serif;
+        }
+
+        /* Latar Belakang Lorong Candi dengan Obor Visual */
+        .candi-bg {
+            background: 
+                radial-gradient(circle at 10% 40%, rgba(234, 179, 8, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 90% 40%, rgba(56, 189, 248, 0.15) 0%, transparent 40%),
+                linear-gradient(to bottom, rgba(11, 15, 23, 0.85), rgba(11, 15, 23, 0.95)),
+                url('data:image/svg+xml,%3Csvg width="80" height="80" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="%231f293d" fill-opacity="0.25"%3E%3Cpath d="M0 0h80v80H0V0zm10 10v60h60V10H10zm10 10h40v40H20V20z"/%3E%3C/g%3E%3C/svg%3E');
+        }
+
+        /* Panel Batu & Frame UI */
+        .stone-border {
+            border: 2px solid #374151;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.8), inset 0 0 10px rgba(255,255,255,0.05);
+            background: linear-gradient(160deg, #1f2937, #111827);
+        }
+
+        .gold-card {
+            border: 2px solid #ca8a04;
+            box-shadow: 0 0 25px rgba(234, 179, 8, 0.25), inset 0 0 15px rgba(234, 179, 8, 0.15);
+            background: linear-gradient(160deg, #2a2212, #141008);
+        }
+
+        .blue-card {
+            border: 2px solid #0284c7;
+            box-shadow: 0 0 25px rgba(56, 189, 248, 0.25), inset 0 0 15px rgba(56, 189, 248, 0.15);
+            background: linear-gradient(160deg, #0e2030, #08111a);
+        }
+
+        .locked-card {
+            border: 2px solid #475569;
+            background: linear-gradient(160deg, #1e293b, #0f172a);
+            opacity: 0.85;
+        }
+
+        /* Tombol Bergaya Game 3D */
+        .btn-blue-stone {
+            background: linear-gradient(to bottom, #2563eb, #1d4ed8);
+            border-bottom: 4px solid #1e40af;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.4);
+            transition: all 0.15s ease;
+        }
+        .btn-blue-stone:hover {
+            background: linear-gradient(to bottom, #3b82f6, #2563eb);
+            transform: translateY(-2px);
+        }
+        .btn-blue-stone:active {
+            border-bottom-width: 0px;
+            transform: translateY(2px);
+        }
+
+        .btn-gold-stone {
+            background: linear-gradient(to bottom, #ca8a04, #a16207);
+            border-bottom: 4px solid #713f12;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.4);
+            transition: all 0.15s ease;
+        }
+        .btn-gold-stone:hover {
+            background: linear-gradient(to bottom, #eab308, #ca8a04);
+            transform: translateY(-2px);
+        }
+
+        .btn-header {
+            background: linear-gradient(to bottom, #1f2937, #111827);
+            border: 1px solid #4b5563;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+        .btn-header:hover {
+            background: #374151;
+            border-color: #9ca3af;
+        }
+
+        /* Penanda Visual Baris Isi Pantun */
+        .highlight-isi {
+            background-color: rgba(234, 179, 8, 0.15);
+            border-left: 4px solid var(--gold-glow);
+            padding-left: 12px;
+            margin-left: -16px;
+            padding-top: 4px;
+            padding-bottom: 4px;
+            border-radius: 0 8px 8px 0;
+            display: block;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+            font-weight: 600;
+            color: #fef08a;
+        }
+
+        /* Animasi */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-10px); }
+            40%, 80% { transform: translateX(10px); }
+        }
+        .shake { animation: shake 0.5s ease-in-out; }
+
+        @keyframes pulse-gold {
+            0% { box-shadow: 0 0 0 0 rgba(234, 179, 8, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(234, 179, 8, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(234, 179, 8, 0); }
+        }
+        .correct-pulse { animation: pulse-gold 1s ease-out; }
+
+        .modal-overlay {
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(5px);
+        }
+    </style>
+</head>
+<body class="candi-bg min-h-screen flex flex-col justify-between p-3 md:p-6 select-none">
+
+    <!-- CONTAINER UTAMA GIM -->
+    <div id="game-container" class="w-full max-w-5xl mx-auto flex flex-col min-h-[90vh] justify-between">
+        
+        <!-- ================= TOP HEADER BAR ================= -->
+        <header class="flex flex-col md:flex-row justify-between items-center gap-3 mb-6">
+            <!-- Pojok Kiri: Badge Profil Player -->
+            <div id="profile-badge" class="stone-border rounded-xl p-2 md:p-3 flex items-center gap-3 w-full md:w-auto min-w-[240px]">
+                <div class="w-12 h-12 rounded-full bg-yellow-600/30 border-2 border-yellow-500 flex items-center justify-center overflow-hidden">
+                    <i class="fa-solid fa-user-ninja text-2xl text-yellow-400"></i>
+                </div>
+                <div class="text-xs md:text-sm">
+                    <div class="text-gray-300">Nama: <span id="display-name" class="font-bold text-white">Detektif</span></div>
+                    <div class="text-gray-300">Kelas: <span id="display-class" class="font-bold text-yellow-400">-</span></div>
+                    <div class="text-gray-400 text-xs">Level Terakhir: <span id="display-last-level" class="text-green-400 font-bold">1</span></div>
+                </div>
+                <button onclick="openIdentityModal()" class="ml-auto text-xs bg-gray-700 hover:bg-gray-600 px-2 py-1 rounded text-gray-300 border border-gray-500" title="Ubah Identitas">
+                    <i class="fa-solid fa-pen"></i>
+                </button>
+            </div>
+
+            <!-- Tengah: Banner Judul Utama Gim -->
+            <div class="stone-border px-6 py-3 rounded-xl text-center border-yellow-600/50 shadow-lg w-full md:w-auto">
+                <h1 class="font-cinzel text-lg md:text-2xl font-black text-yellow-400 tracking-wider drop-shadow-md">
+                    ESCAPE ROOM: RAHASIA CANDI PANTUN
+                </h1>
+            </div>
+
+            <!-- Pojok Kanan: Tombol Aksi Kanan -->
+            <div class="flex items-center gap-2 w-full md:w-auto justify-end">
+                <button onclick="showGameGuide()" class="btn-header text-cyan-400 px-3 py-2 rounded-lg font-bold text-xs md:text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-key text-yellow-400"></i>
+                    <span>PETUNJUK KUNCI</span>
+                </button>
+                <button onclick="showCandiMap()" class="btn-header text-amber-200 px-3 py-2 rounded-lg font-bold text-xs md:text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-map text-amber-400"></i>
+                    <span>PETA CANDI</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- ================= BERANDA / LEVEL HUB ================= -->
+        <main id="start-screen" class="flex-1 flex flex-col justify-center items-center my-auto py-4">
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 w-full max-w-4xl">
+                
+                <!-- CARD LEVEL 1 (AMANAT AWAL) -->
+                <div class="gold-card rounded-2xl p-6 md:p-8 flex flex-col items-center justify-between text-center relative overflow-hidden group">
+                    <!-- Glow & Emblem Kunci Level 1 -->
+                    <div class="relative mb-4">
+                        <div class="w-24 h-24 md:w-28 md:h-28 rounded-full bg-gradient-to-br from-yellow-400 to-yellow-700 border-4 border-yellow-300 flex items-center justify-center shadow-[0_0_20px_rgba(234,179,8,0.6)]">
+                            <span class="font-cinzel text-4xl md:text-5xl font-black text-black drop-shadow">1</span>
+                        </div>
+                        <div class="absolute -top-2 -right-2 bg-yellow-500 text-black font-cinzel text-xs font-black px-2 py-0.5 rounded border border-yellow-200">
+                            KUNCI LEVEL
+                        </div>
+                    </div>
+
+                    <h2 class="font-cinzel text-xl md:text-2xl font-black text-yellow-400 mb-2">LEVEL 1: AMANAT AWAL</h2>
+                    <p class="text-gray-300 text-xs md:text-sm mb-6 max-w-xs leading-relaxed">
+                        Pecahkan 4 Pintu Pertama untuk Kunci Kedua.
+                    </p>
+
+                    <!-- Diagram Ilustrasi Pintu Level 1 -->
+                    <div class="grid grid-cols-4 gap-2 mb-6 w-full max-w-[200px] p-2 bg-black/40 rounded-lg border border-yellow-600/30">
+                        <div class="aspect-[2/3] border border-yellow-500/60 bg-yellow-900/30 rounded flex items-center justify-center text-xs font-bold text-yellow-400">1</div>
+                        <div class="aspect-[2/3] border border-yellow-500/60 bg-yellow-900/30 rounded flex items-center justify-center text-xs font-bold text-yellow-400">2</div>
+                        <div class="aspect-[2/3] border border-yellow-500/60 bg-yellow-900/30 rounded flex items-center justify-center text-xs font-bold text-yellow-400">3</div>
+                        <div class="aspect-[2/3] border border-yellow-500/60 bg-yellow-900/30 rounded flex items-center justify-center text-xs font-bold text-yellow-400">4</div>
+                    </div>
+
+                    <button onclick="selectLevel(0)" class="btn-blue-stone font-cinzel text-white font-black text-base md:text-lg px-8 py-3 rounded-xl w-full shadow-lg">
+                        PILIH LEVEL 1
+                    </button>
+                </div>
+
+                <!-- CARD LEVEL 2 (AMANAT LANJUTAN) -->
+                <div id="card-level-2" class="locked-card rounded-2xl p-6 md:p-8 flex flex-col items-center justify-between text-center relative overflow-hidden">
+                    <!-- Glow & Emblem Kunci Level 2 -->
+                    <div class="relative mb-4">
+                        <div id="level2-emblem" class="w-24 h-24 md:w-28 md:h-28 rounded-full bg-gradient-to-br from-cyan-500 to-blue-800 border-4 border-cyan-300 flex items-center justify-center shadow-[0_0_20px_rgba(56,189,248,0.4)]">
+                            <span class="font-cinzel text-4xl md:text-5xl font-black text-white drop-shadow">2</span>
+                        </div>
+                        <div class="absolute -top-2 -right-2 bg-cyan-600 text-white font-cinzel text-xs font-black px-2 py-0.5 rounded border border-cyan-300">
+                            KUNCI LEVEL
+                        </div>
+                    </div>
+
+                    <h2 class="font-cinzel text-xl md:text-2xl font-black text-cyan-400 mb-2">LEVEL 2: AMANAT LANJUTAN</h2>
+                    <p class="text-gray-300 text-xs md:text-sm mb-4 max-w-xs leading-relaxed">
+                        Jelajahi Ruang Teks Baru! <span id="level2-status-text" class="text-red-400 font-bold block">(Terkunci)</span>
+                    </p>
+
+                    <!-- Icon Gembok Besar -->
+                    <div id="level2-icon-box" class="my-3 text-4xl text-gray-500">
+                        <i class="fa-solid fa-lock"></i>
+                    </div>
+
+                    <div id="level2-action-area" class="w-full mt-2">
+                        <p class="text-gray-400 text-xs italic mb-2">Selesaikan Level 1 untuk membuka.</p>
+                        <button id="btn-level-2" onclick="selectLevel(1)" disabled class="bg-gray-700 text-gray-500 font-cinzel font-bold text-base md:text-lg px-8 py-3 rounded-xl w-full cursor-not-allowed">
+                            TERKUNCI
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+
+        <!-- ================= LAYAR PERMAINAN (GAME SCREEN) ================= -->
+        <main id="game-screen" class="hidden flex-1 flex flex-col justify-center my-auto">
+            <!-- Bar Status Pintu -->
+            <div class="flex justify-between items-center mb-4 stone-border px-6 py-3 rounded-xl">
+                <div class="flex items-center gap-3">
+                    <span id="main-level-badge" class="bg-yellow-500 text-black font-cinzel font-black px-3 py-1 rounded text-xs md:text-sm">LEVEL 1</span>
+                    <span class="font-cinzel text-yellow-400 font-bold text-sm md:text-base">
+                        <i class="fa-solid fa-door-closed mr-1"></i> Pintu <span id="door-indicator">1</span>/4
+                    </span>
+                </div>
+                <div class="flex items-center gap-4 text-xs md:text-base">
+                    <span class="text-gray-300">Skor: <span id="score-display" class="font-bold text-yellow-400">100</span></span>
+                    <button onclick="showHint()" class="bg-blue-600 hover:bg-blue-500 text-white px-3 py-1 rounded-md text-xs md:text-sm transition shadow">
+                        <i class="fa-solid fa-lightbulb mr-1"></i> Petunjuk
+                    </button>
+                    <button onclick="returnToHub()" class="bg-gray-700 hover:bg-gray-600 text-gray-200 px-3 py-1 rounded-md text-xs transition border border-gray-500">
+                        <i class="fa-solid fa-house mr-1"></i> Lobi
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid Area Konten Soal -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Panel Kiri: Teks Pantun -->
+                <div class="stone-border p-6 md:p-8 rounded-2xl flex flex-col justify-center relative min-h-[220px]">
+                    <div class="absolute top-2 right-4 opacity-10 text-6xl text-yellow-400">
+                        <i class="fa-solid fa-scroll"></i>
+                    </div>
+                    <div class="inline-block bg-gray-800 text-yellow-500 font-cinzel text-xs px-3 py-1 rounded-full mb-4 w-max border border-gray-600">
+                        <i class="fa-solid fa-tag mr-1"></i> <span id="pantun-type">Jenis Pantun</span>
+                    </div>
+                    
+                    <div id="pantun-text" class="text-base md:text-lg italic leading-relaxed space-y-2 z-10">
+                        <!-- Pantun dimuat via JS -->
+                    </div>
+                </div>
+
+                <!-- Panel Kanan: Pertanyaan & Opsi -->
+                <div class="stone-border p-6 md:p-8 rounded-2xl flex flex-col">
+                    <h2 class="font-cinzel text-base md:text-lg text-yellow-400 mb-3 border-b border-gray-700 pb-2 flex justify-between items-center">
+                        <span>Tantangan Pintu</span>
+                        <span id="level-title-sub" class="text-xs text-gray-400 font-sans">Level 1</span>
+                    </h2>
+                    <p id="question-text" class="text-white mb-5 text-xs md:text-sm">
+                        <!-- Pertanyaan dimuat via JS -->
+                    </p>
+
+                    <!-- Wadah Pilihan Ganda -->
+                    <div id="options-container" class="space-y-3 flex-1 flex flex-col justify-center">
+                        <!-- Pilihan dimuat via JS -->
+                    </div>
+
+                    <!-- Wadah Input Teks (Untuk Pantun Teka-Teki) -->
+                    <div id="input-container" class="hidden flex-1 flex flex-col justify-center">
+                        <input type="text" id="answer-input" placeholder="Ketik kata kunci jawaban..." 
+                            class="w-full bg-gray-900 border-2 border-gray-600 text-white p-4 rounded-xl focus:outline-none focus:border-yellow-500 mb-4 text-center font-bold text-lg transition">
+                        <button onclick="submitTextInput()" class="btn-gold-stone font-bold text-white py-3 rounded-xl w-full text-base">
+                            <i class="fa-solid fa-unlock-keyhole mr-2"></i> Buka Pintu Candi
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- ================= LAYAR KEMENANGAN AKHIR ================= -->
+        <main id="end-screen" class="hidden stone-border p-8 md:p-12 text-center rounded-2xl my-auto">
+            <div class="text-yellow-400 text-6xl mb-4">
+                <i class="fa-solid fa-trophy animate-bounce"></i>
+            </div>
+            <h1 class="font-cinzel text-2xl md:text-4xl font-black text-yellow-400 mb-2">SELAMAT! SELURUH LEVEL SELESAI</h1>
+            <p class="text-sm md:text-base text-gray-300 mb-6">Anda telah membongkar seluruh rahasia Candi Pantun</p>
+            
+            <div class="bg-gray-900 border-2 border-yellow-500 rounded-xl p-6 inline-block mb-8 shadow-[0_0_20px_rgba(234,179,8,0.3)] max-w-md w-full">
+                <h2 class="font-cinzel text-lg text-yellow-500 font-bold mb-1">Gelar Kehormatan:</h2>
+                <h3 class="font-cinzel text-2xl text-white font-extrabold mb-4 tracking-wider">DETEKTIF PANTUN UTAMA</h3>
+                <div class="border-t border-b border-gray-700 my-4 py-3 text-left space-y-2 text-xs md:text-sm">
+                    <p class="text-gray-300"><i class="fa-solid fa-user text-yellow-500 mr-2"></i>Nama: <span id="final-player-name" class="text-white font-bold"></span></p>
+                    <p class="text-gray-300"><i class="fa-solid fa-school text-yellow-500 mr-2"></i>Kelas: <span id="final-player-class" class="text-white font-bold"></span></p>
+                    <p class="text-gray-300"><i class="fa-solid fa-check-double text-yellow-500 mr-2"></i>Pintu Selesai: <span class="text-green-400 font-bold">8 dari 8 Pintu</span></p>
+                </div>
+                <p class="text-gray-300 text-base">Skor Akhir: <span id="final-score" class="text-3xl font-black text-yellow-400">100</span></p>
+            </div>
+            <br>
+            <button onclick="returnToHub()" class="btn-blue-stone font-bold text-white text-base px-8 py-3 rounded-xl shadow">
+                <i class="fa-solid fa-house mr-2"></i> Kembali ke Beranda
+            </button>
+        </main>
+
+        <!-- ================= MODAL REGISTRASI IDENTITAS ================= -->
+        <div id="identity-modal" class="fixed inset-0 modal-overlay hidden flex items-center justify-center z-50 p-4">
+            <div class="stone-border bg-gray-900 rounded-2xl p-6 md:p-8 max-w-md w-full text-left shadow-2xl border-yellow-600/60">
+                <h2 class="font-cinzel text-xl font-bold text-yellow-400 mb-4 border-b border-gray-700 pb-2">
+                    <i class="fa-solid fa-id-card mr-2"></i> Identitas Detektif
+                </h2>
+                <div class="mb-4">
+                    <label for="student-name" class="block text-gray-300 font-bold mb-2 text-sm">Nama Siswa:</label>
+                    <input type="text" id="student-name" placeholder="Ketik nama lengkapmu..." class="w-full bg-gray-950 border-2 border-gray-700 text-white p-3 rounded-lg focus:outline-none focus:border-yellow-500 transition text-sm">
+                </div>
+                <div class="mb-6">
+                    <label for="student-class" class="block text-gray-300 font-bold mb-2 text-sm">Kelas:</label>
+                    <select id="student-class" class="w-full bg-gray-950 border-2 border-gray-700 text-white p-3 rounded-lg focus:outline-none focus:border-yellow-500 transition text-sm">
+                        <option value="" disabled selected>-- Pilih Kelas --</option>
+                        <option value="9A">Kelas 9A</option>
+                        <option value="9B">Kelas 9B</option>
+                        <option value="9C">Kelas 9C</option>
+                        <option value="9D">Kelas 9D</option>
+                    </select>
+                </div>
+                <button onclick="saveIdentity()" class="btn-gold-stone text-white font-bold py-3 rounded-lg w-full text-sm">
+                    Simpan & Lanjutkan
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= MODAL FEEDBACK / PETUNJUK ================= -->
+        <div id="feedback-modal" class="fixed inset-0 modal-overlay hidden flex items-center justify-center z-50 p-4">
+            <div id="modal-content" class="bg-gray-900 border-4 rounded-2xl p-6 md:p-8 max-w-sm w-full text-center shadow-2xl">
+                <div id="modal-icon" class="text-5xl mb-4"></div>
+                <h3 id="modal-title" class="font-cinzel text-xl font-bold mb-2">Judul Modal</h3>
+                <p id="modal-desc" class="text-gray-300 mb-6 text-xs md:text-sm leading-relaxed">Deskripsi pesan.</p>
+                <button id="modal-btn" class="w-full bg-gray-700 hover:bg-gray-600 text-white font-bold py-3 rounded-lg transition text-sm">
+                    Tutup
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ================= LOGIKA JAVASCRIPT ================= -->
+    <script>
+        // Database Soal Gim (2 Level x 4 Pintu)
+        const gameLevels = [
+            // LEVEL 1: Amanat Dasar
+            {
+                levelName: "LEVEL 1: AMANAT AWAL",
+                doors: [
+                    {
+                        type: "Pantun Nasihat",
+                        lines: [
+                            "Pergi ke pasar membeli batik,",
+                            "Jangan lupa beli selasih.",
+                            "Jika ingin dipandang cantik,",
+                            "Perbanyaklah berbuat kasih."
+                        ],
+                        question: "Pintu 1 Terkunci! Apa amanat tersirat yang terkandung pada baris ke-3 dan 4?",
+                        inputType: "choice",
+                        options: [
+                            "Kecantikan sejati bersumber dari kebaikan hati dan kasih sayang.",
+                            "Kita harus pergi ke pasar untuk membeli kain batik.",
+                            "Membeli selasih akan membuat wajah seseorang tampak cantik."
+                        ],
+                        correctAnswer: 0,
+                        hint: "Lihat baris 3 & 4. Kata kunci 'cantik' disyaratkan dengan 'berbuat kasih' (kebaikan)."
+                    },
+                    {
+                        type: "Pantun Jenaka",
+                        lines: [
+                            "Ke pasar baru membeli kain,",
+                            "Kain dibeli berwarna biru.",
+                            "Tertawa terbahak anak bermain,",
+                            "Melihat kucing memakai sepatu."
+                        ],
+                        question: "Ada kisah lucu di Pintu 2! Apa pesan dibalik kelucuan pantun ini?",
+                        inputType: "choice",
+                        options: [
+                            "Anak-anak disarankan untuk selalu memakai sepatu biru.",
+                            "Kelakuan konyol atau tidak lazim selalu berhasil menghibur orang.",
+                            "Kucing sebaiknya tidak diajak bermain di pasar baru."
+                        ],
+                        correctAnswer: 1,
+                        hint: "Fokus baris 3 & 4. Anak-anak tertawa karena melihat kelakuan aneh (kucing memakai sepatu)."
+                    },
+                    {
+                        type: "Pantun Teka-teki",
+                        lines: [
+                            "Terbang tinggi burung merpati,",
+                            "Hinggap sebentar di dahan jati.",
+                            "Punya jarum tak bisa menjahit,",
+                            "Berjalan terus tak punya kaki."
+                        ],
+                        question: "Pintu 3 dijaga teka-teki! Ketik nama benda yang dimaksud sebagai password pintu.",
+                        inputType: "text",
+                        correctAnswer: ["jam", "jam dinding", "jam tangan"],
+                        hint: "Benda penunjuk waktu yang memiliki jarum serta terus berputar tanpa berhenti."
+                    },
+                    {
+                        type: "Pantun Budi Pekerti",
+                        lines: [
+                            "Tumbuh subur si pohon kelapa,",
+                            "Ditanam orang di taman asri.",
+                            "Jangan seperti padi yang hampa,",
+                            "Makin berisi merunduklah diri."
+                        ],
+                        question: "Pintu 4 menguji kiasan! Apa makna kiasan 'merunduklah diri' seperti padi berisi?",
+                        inputType: "choice",
+                        options: [
+                            "Semakin banyak ilmu/kelebihan, kita harus makin rendah hati.",
+                            "Padi yang tidak ada isinya akan berdiri tegak dan tinggi.",
+                            "Orang yang pandai tubuhnya akan condong membungkuk."
+                        ],
+                        correctAnswer: 0,
+                        hint: "Kiasan 'ilmu padi': makin pandai/berilmu, makin tidak boleh sombong (rendah hati)."
+                    }
+                ]
+            },
+            // LEVEL 2: Amanat Lanjutan
+            {
+                levelName: "LEVEL 2: AMANAT LANJUTAN",
+                doors: [
+                    {
+                        type: "Pantun Nasihat (Lanjutan)",
+                        lines: [
+                            "Pergi berlayar menuju bukit,",
+                            "Singgah sebentar membeli kain.",
+                            "Bila berilmu walau sedikit,",
+                            "Janganlah sombong pada yang lain."
+                        ],
+                        question: "Pintu Level 2 Terkunci! Apa pesan moral pada baris ke-3 dan 4 pantun ini?",
+                        inputType: "choice",
+                        options: [
+                            "Jangan memamerkan kain yang baru dibeli saat berlayar.",
+                            "Selalu rendah hati dan tidak meremehkan orang lain walau baru paham sedikit ilmu.",
+                            "Kita tidak perlu menuntut ilmu jika hanya dapat sedikit."
+                        ],
+                        correctAnswer: 1,
+                        hint: "Fokus baris 4: 'Janganlah sombong pada yang lain'."
+                    },
+                    {
+                        type: "Pantun Jenaka (Lanjutan)",
+                        lines: [
+                            "Berlayar sampan ke pulau Jawa,",
+                            "Bawa oleh-oleh kain sutra.",
+                            "Nenek tertawa ompong semua,",
+                            "Melihat kakek bergaya muda."
+                        ],
+                        question: "Sindiran lucu di Pintu 6! Apa makna tersirat dari pantun jenaka ini?",
+                        inputType: "choice",
+                        options: [
+                            "Menyindir orang tua yang bertingkah kocak sok muda hingga menghibur orang lain.",
+                            "Menyarankan agar nenek-nenek tidak perlu tertawa jika giginya ompong.",
+                            "Menganjurkan membeli kain sutra saat berwisata ke Pulau Jawa."
+                        ],
+                        correctAnswer: 0,
+                        hint: "Baris 3-4 memperlihatkan nenek tertawa melihat kakek bergaya anak muda."
+                    },
+                    {
+                        type: "Pantun Teka-teki (Lanjutan)",
+                        lines: [
+                            "Pohon mangga tinggi menjulang,",
+                            "Tumbuh segar di tepi rawa.",
+                            "Punya sisik bukan binatang,",
+                            "Punya mahkota bukan raja."
+                        ],
+                        question: "Pintu 7 dijaga teka-teki buah! Ketik nama buah tersebut sebagai kode kunci.",
+                        inputType: "text",
+                        correctAnswer: ["nanas", "buah nanas"],
+                        hint: "Buah berwarna kuning yang kulitnya bersisik kasar dan daun bagian atasnya seperti mahkota."
+                    },
+                    {
+                        type: "Pantun Budi Pekerti (Lanjutan)",
+                        lines: [
+                            "Bunga mawar indah di taman,",
+                            "Dipetik satu wangi baunya.",
+                            "Siapa suka menanam kebaikan,",
+                            "Takkan hilang jasa dan namanya."
+                        ],
+                        question: "Pintu Terakhir! Apa makna kiasan dari 'menanam kebaikan' pada baris 3 dan 4?",
+                        inputType: "choice",
+                        options: [
+                            "Setiap orang wajib berkebun menanam bunga mawar di taman.",
+                            "Perbuatan baik akan selalu dikenang dan dihargai orang lain selamanya.",
+                            "Nama seseorang hanya akan terkenal jika ia memetik bunga mawar."
+                        ],
+                        correctAnswer: 1,
+                        hint: "'Menanam kebaikan' berarti berbuat baik. Hasilnya: 'Takkan hilang jasa dan namanya'."
+                    }
+                ]
+            }
+        ];
+
+        // State Gim
+        let currentMainLevel = 0; // 0 = Level 1, 1 = Level 2
+        let currentDoorIndex = 0; // 0..3
+        let score = 100;
+        let playerName = "Aris Setiawan";
+        let playerClass = "9A";
+        let level2Unlocked = false;
+
+        // Audio sintetis
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playTone(freq, type, duration, vol=0.1) {
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.value = freq;
+                gain.gain.value = vol;
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
+                setTimeout(() => osc.stop(), duration * 1000);
+            } catch(e) {}
+        }
+        function playCorrectSound() {
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+            playTone(523.25, 'sine', 0.1);
+            setTimeout(() => playTone(659.25, 'sine', 0.2), 100);
+        }
+        function playWrongSound() {
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+            playTone(220, 'sawtooth', 0.3, 0.2);
+        }
+
+        // Inisialisasi awal
+        window.onload = function() {
+            updateProfileUI();
+        };
+
+        function updateProfileUI() {
+            document.getElementById('display-name').textContent = playerName || "Detektif";
+            document.getElementById('display-class').textContent = playerClass || "-";
+            document.getElementById('display-last-level').textContent = (currentMainLevel + 1);
+        }
+
+        function openIdentityModal() {
+            document.getElementById('student-name').value = playerName;
+            document.getElementById('student-class').value = playerClass;
+            document.getElementById('identity-modal').classList.remove('hidden');
+        }
+
+        function saveIdentity() {
+            const name = document.getElementById('student-name').value.trim();
+            const cls = document.getElementById('student-class').value;
+            if(!name || !cls) {
+                alert("Mohon isi Nama dan Pilih Kelas terlebih dahulu!");
+                return;
+            }
+            playerName = name;
+            playerClass = cls;
+            updateProfileUI();
+            document.getElementById('identity-modal').classList.add('hidden');
+        }
+
+        function selectLevel(levelIdx) {
+            if(!playerName || !playerClass) {
+                openIdentityModal();
+                return;
+            }
+            if(levelIdx === 1 && !level2Unlocked) {
+                showModal("Level Terkunci", "Anda harus menyelesaikan seluruh 4 Pintu di Level 1 terlebih dahulu!", "error", "Paham");
+                document.getElementById('modal-btn').onclick = closeModal;
+                return;
+            }
+
+            currentMainLevel = levelIdx;
+            currentDoorIndex = 0;
+            
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('end-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            
+            loadDoor();
+        }
+
+        function returnToHub() {
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('end-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+            updateProfileUI();
+        }
+
+        function unlockLevel2UI() {
+            level2Unlocked = true;
+            const card = document.getElementById('card-level-2');
+            card.className = "blue-card rounded-2xl p-6 md:p-8 flex flex-col items-center justify-between text-center relative overflow-hidden group";
+            
+            document.getElementById('level2-status-text').textContent = "(Terbuka)";
+            document.getElementById('level2-status-text').className = "text-green-400 font-bold block";
+            
+            document.getElementById('level2-icon-box').innerHTML = '<i class="fa-solid fa-lock-open text-cyan-400 animate-pulse"></i>';
+            
+            const btn = document.getElementById('btn-level-2');
+            btn.disabled = false;
+            btn.className = "btn-gold-stone font-cinzel text-white font-black text-base md:text-lg px-8 py-3 rounded-xl w-full shadow-lg";
+            btn.textContent = "PILIH LEVEL 2";
+        }
+
+        function loadDoor() {
+            const levelObj = gameLevels[currentMainLevel];
+            const doorData = levelObj.doors[currentDoorIndex];
+
+            document.getElementById('main-level-badge').textContent = `LEVEL ${currentMainLevel + 1}`;
+            document.getElementById('door-indicator').textContent = currentDoorIndex + 1;
+            document.getElementById('level-title-sub').textContent = levelObj.levelName;
+            document.getElementById('pantun-type').textContent = doorData.type;
+            document.getElementById('question-text').textContent = doorData.question;
+
+            document.getElementById('game-screen').classList.remove('shake');
+            document.getElementById('answer-input').value = '';
+
+            // Render Pantun (Baris 3 & 4 Dihighlight)
+            const pantunContainer = document.getElementById('pantun-text');
+            pantunContainer.innerHTML = '';
+            doorData.lines.forEach((line, index) => {
+                const p = document.createElement('div');
+                p.textContent = line;
+                if (index === 2 || index === 3) {
+                    p.className = "highlight-isi";
+                } else {
+                    p.className = "text-gray-300";
+                }
+                pantunContainer.appendChild(p);
+            });
+
+            const optionsContainer = document.getElementById('options-container');
+            const inputContainer = document.getElementById('input-container');
+
+            if (doorData.inputType === 'choice') {
+                optionsContainer.classList.remove('hidden');
+                inputContainer.classList.add('hidden');
+                optionsContainer.innerHTML = '';
+
+                doorData.options.forEach((opt, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = "w-full text-left bg-gray-900 hover:bg-gray-800 border border-gray-700 p-3 md:p-4 rounded-xl transition duration-200 flex items-start group shadow";
+
+                    const letters = ['A', 'B', 'C'];
+                    btn.innerHTML = `
+                        <span class="flex-shrink-0 w-7 h-7 rounded bg-gray-800 group-hover:bg-yellow-500 group-hover:text-black flex items-center justify-center font-bold mr-3 transition text-xs md:text-sm">
+                            ${letters[index]}
+                        </span>
+                        <span class="text-gray-200 text-xs md:text-sm">${opt}</span>
+                    `;
+
+                    btn.onclick = () => checkChoiceAnswer(index);
+                    optionsContainer.appendChild(btn);
+                });
+            } else if (doorData.inputType === 'text') {
+                optionsContainer.classList.add('hidden');
+                inputContainer.classList.remove('hidden');
+            }
+        }
+
+        function checkChoiceAnswer(selectedIndex) {
+            const doorData = gameLevels[currentMainLevel].doors[currentDoorIndex];
+            if (selectedIndex === doorData.correctAnswer) {
+                handleCorrectAnswer();
+            } else {
+                handleWrongAnswer();
+            }
+        }
+
+        function submitTextInput() {
+            const inputVal = document.getElementById('answer-input').value.trim().toLowerCase();
+            const doorData = gameLevels[currentMainLevel].doors[currentDoorIndex];
+            if (inputVal === "") return;
+
+            const isCorrect = doorData.correctAnswer.some(ans => inputVal.includes(ans));
+            if (isCorrect) {
+                handleCorrectAnswer();
+            } else {
+                handleWrongAnswer();
+            }
+        }
+
+        function handleCorrectAnswer() {
+            playCorrectSound();
+            document.getElementById('game-screen').classList.add('correct-pulse');
+            setTimeout(() => document.getElementById('game-screen').classList.remove('correct-pulse'), 1000);
+
+            let isLevelComplete = (currentDoorIndex === 3);
+            let title = "Pintu Terbuka!";
+            let desc = "Jawaban Anda sangat tepat!";
+
+            if (isLevelComplete) {
+                if (currentMainLevel === 0) {
+                    unlockLevel2UI();
+                    title = "LEVEL 1 SELESAI!";
+                    desc = "Luar biasa! <b>Level 2 (Amanat Lanjutan)</b> kini telah terbuka di Lobi Candi!";
+                } else {
+                    title = "SEMUA PINTU TERBUKA!";
+                    desc = "Selamat! Anda telah memecahkan seluruh rahasia Candi Pantun!";
+                }
+            }
+
+            showModal(title, desc, "success", isLevelComplete ? "Lanjut" : "Pintu Berikutnya");
+
+            document.getElementById('modal-btn').onclick = () => {
+                closeModal();
+                currentDoorIndex++;
+
+                if (currentDoorIndex >= 4) {
+                    if (currentMainLevel === 0) {
+                        returnToHub();
+                    } else {
+                        showEndScreen();
+                    }
+                } else {
+                    loadDoor();
+                }
+            };
+        }
+
+        function handleWrongAnswer() {
+            playWrongSound();
+            score = Math.max(0, score - 10);
+            document.getElementById('score-display').textContent = score;
+
+            const gameScreen = document.getElementById('game-screen');
+            gameScreen.classList.remove('shake');
+            void gameScreen.offsetWidth;
+            gameScreen.classList.add('shake');
+
+            showModal("Pintu Terkunci", "Jawaban kurang tepat. Coba analisa kembali baris 3 & 4 pantun. (Skor -10)", "error", "Coba Lagi");
+            document.getElementById('modal-btn').onclick = closeModal;
+        }
+
+        function showHint() {
+            score = Math.max(0, score - 5);
+            document.getElementById('score-display').textContent = score;
+
+            const doorData = gameLevels[currentMainLevel].doors[currentDoorIndex];
+            showModal("Petunjuk Penyelidikan", doorData.hint, "hint", "Mengerti");
+            document.getElementById('modal-btn').onclick = closeModal;
+        }
+
+        function showGameGuide() {
+            showModal("Petunjuk Kunci Candi", "1. Analisis baris ke-3 dan ke-4 pantun.<br>2. Temukan makna tersirat atau tebakannya.<br>3. Selesaikan 4 pintu di Level 1 untuk membuka Level 2.", "hint", "Mengerti");
+            document.getElementById('modal-btn').onclick = closeModal;
+        }
+
+        function showCandiMap() {
+            showModal("Peta Candi Pantun", "<b>Level 1:</b> 4 Pintu (Amanat Dasar)<br><b>Level 2:</b> 4 Pintu (Amanat Lanjutan)", "hint", "Tutup");
+            document.getElementById('modal-btn').onclick = closeModal;
+        }
+
+        function showModal(title, descHTML, type, btnText) {
+            const content = document.getElementById('modal-content');
+            const icon = document.getElementById('modal-icon');
+
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-desc').innerHTML = descHTML;
+            document.getElementById('modal-btn').textContent = btnText;
+
+            content.className = 'bg-gray-900 border-4 rounded-2xl p-6 md:p-8 max-w-sm w-full text-center shadow-2xl';
+
+            if (type === 'success') {
+                content.classList.add('border-green-500');
+                icon.innerHTML = '<i class="fa-solid fa-lock-open text-green-500"></i>';
+                document.getElementById('modal-btn').className = 'w-full bg-green-600 hover:bg-green-500 text-white font-bold py-3 rounded-lg transition';
+            } else if (type === 'error') {
+                content.classList.add('border-red-500');
+                icon.innerHTML = '<i class="fa-solid fa-lock text-red-500"></i>';
+                document.getElementById('modal-btn').className = 'w-full bg-red-600 hover:bg-red-500 text-white font-bold py-3 rounded-lg transition';
+            } else if (type === 'hint') {
+                content.classList.add('border-blue-500');
+                icon.innerHTML = '<i class="fa-solid fa-magnifying-glass text-blue-400"></i>';
+                document.getElementById('modal-btn').className = 'w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-lg transition';
+            }
+
+            document.getElementById('feedback-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('feedback-modal').classList.add('hidden');
+        }
+
+        function showEndScreen() {
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('end-screen').classList.remove('hidden');
+            document.getElementById('final-score').textContent = score;
+            document.getElementById('final-player-name').textContent = playerName;
+            document.getElementById('final-player-class').textContent = playerClass;
+        }
+
+        document.getElementById('answer-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') submitTextInput();
+        });
+    </script>
+</body>
+</html>
